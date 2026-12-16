@@ -15,6 +15,8 @@ def page14(gameState: dict) -> int:
         res=15 #plage
     if lieu == 10:
         res=18 #Port
+    if lieu == 4:
+        res=14 #Etales, pas encore de scene
     if lieu==3:
         res=19 #apothicaire
     return res

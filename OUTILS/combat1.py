@@ -5,125 +5,150 @@ from OUTILS.donnees import (
     POTIONS_BOOST,
     POTIONS_SOIN,
 )
-from interface import *
+from OUTILS.interface import choix, red
 from OUTILS.potions import booster, soigner
 
 
-def combat(gameState: dict, ennemie: dict,fuite:bool=True,Epartgner:bool=False):
-    """
-    Affiche un ennemi et lance le combat si le joueur accepte avec +.
-    Retourne True en cas de victoire, False en cas de defaite, None en cas de refus.
-    """
-
-    dialogue(gameState,"Attention, "+red("ennemie en approche"),choix)
-    print(red("┌")+red("─")*79+red("┐"),"\n"+
-            red("│")+red(ennemie['nom']) +" "*(80-len_visible(str(ennemie["nom"])))+red("│"),
-            red("│")+"Vie :"+yellow(ennemie['vie'])+"          "+"Force :"+yellow(ennemie["force"]) +" "*(80-len_visible(str(ennemie["vie"])+str(ennemie["force"]))-22)+red("│"),
-            "\n"+red("└")+red("═")*79+red("┘"),)
-    
-    if ennemie["nature"]=="humain":
-        reponse:int=choix(gameState,["Attaquer","Utiliser une potion","Fuire","Epargner"])
-
-    elif ennemie["nature"]=="monstre":
-        reponse:int=choix(gameState,["Attaquer","Utiliser une potion","Fuire"])
-
-    resultat: bool = None
-
+def combat(
+    gameState: dict,
+    ennemie: dict,
+    fuite: bool = True,
+    Epartgner: bool = False,
+) -> bool | None:
+    """Retourne True si l'ennemi est vaincu, False si le héros perd, None s'il fuit."""
     inventaire: dict = gameState["inventaire"]
-    vie_ennemie: int = ennemie["vie"]
-    en_combat: bool = gameState["vie"] > 0
+    if "vie_max" not in gameState:
+        gameState["vie_max"] = gameState["vie"]
+    if "bonus_degats" not in gameState:
+        gameState["bonus_degats"] = 0
 
-    while en_combat:
+    vie_ennemie: int = ennemie["vie"]
+    resultat: bool | None = None
+    combat_actif: bool = True
+    epargne: bool = False
+
+    print(red("Ennemi en approche : " + ennemie["nom"]))
+    print(
+        "Vie : " + str(vie_ennemie)
+        + " | Force : " + str(ennemie["force"])
+    )
+
+    if gameState["vie"] <= 0:
+        resultat = False
+        combat_actif = False
+    elif vie_ennemie <= 0:
+        resultat = True
+        combat_actif = False
+
+    while combat_actif:
         potions_disponibles: list[str] = []
-        for potion in inventaire["soin"]:
-            if potion in POTIONS_SOIN and gameState["vie"] < gameState["vie_max"]:
-                potions_disponibles.append(potion)
+        if gameState["vie"] < gameState["vie_max"]:
+            for potion in inventaire["soin"]:
+                if potion in POTIONS_SOIN:
+                    potions_disponibles.append(potion)
         for potion in inventaire["objets"]:
             if potion in POTIONS_BOOST:
                 potions_disponibles.append(potion)
 
         print(f"\nVotre vie : {gameState['vie']}/{gameState['vie_max']}")
         print(f"Vie de {ennemie['nom']} : {vie_ennemie}")
-        print("1. Attaquer")
+
+        actions: list[str] = ["Attaquer"]
+        action_potion: int = 0
+        action_fuite: int = 0
+        action_epargner: int = 0
         if potions_disponibles:
-            print("2. Utiliser une potion")
+            actions.append("Utiliser une potion")
+            action_potion = len(actions)
+        if fuite:
+            actions.append("Fuir")
+            action_fuite = len(actions)
+        if Epartgner:
+            actions.append("Épargner")
+            action_epargner = len(actions)
 
-        action: str = input("Votre action : ").strip()
-        while action != "1" and (action != "2" or not potions_disponibles):
-            print("Choix invalide.")
-            action = input("Votre action : ").strip()
-
+        action: int = choix(gameState, actions)
         arme_distance_utilisee: bool = False
-        if action == "1":
-            arme_corps_a_corps: str = inventaire["corps_a_corps"]
-            arme_distance: str = inventaire["distance"]
+
+        if action == 1:
+            armes: list[tuple[str, str, int]] = []
+            arme_corps_a_corps = inventaire.get("corps_a_corps")
+            arme_distance = inventaire.get("distance")
+
+            if arme_corps_a_corps is not None:
+                armes.append(
+                    (
+                        arme_corps_a_corps,
+                        "corps_a_corps",
+                        ARMES_CORPS_A_CORPS[arme_corps_a_corps],
+                    )
+                )
+            if arme_distance is not None:
+                armes.append(
+                    (arme_distance, "distance", ARMES_DISTANCE[arme_distance][0])
+                )
+
+            if len(armes) > 1:
+                numero_arme: int = choix(
+                    gameState, [arme[0] for arme in armes]
+                ) - 1
+            elif armes:
+                numero_arme = 0
+            else:
+                numero_arme = -1
+
             degats_arme: int = 0
+            if numero_arme >= 0:
+                degats_arme = armes[numero_arme][2]
+                arme_distance_utilisee = armes[numero_arme][1] == "distance"
 
-            if arme_corps_a_corps is not None and arme_distance is not None:
-                print(f"1. {arme_corps_a_corps}")
-                print(f"2. {arme_distance}")
-                choix_arme: str = input("Choisissez votre arme : ").strip()
-                while choix_arme != "1" and choix_arme != "2":
-                    print("Choix invalide.")
-                    choix_arme = input("Choisissez votre arme : ").strip()
-                if choix_arme == "1":
-                    degats_arme = ARMES_CORPS_A_CORPS[arme_corps_a_corps]
-                else:
-                    degats_arme = ARMES_DISTANCE[arme_distance][0]
-                    arme_distance_utilisee = True
-            elif arme_corps_a_corps is not None:
-                degats_arme = ARMES_CORPS_A_CORPS[arme_corps_a_corps]
-            elif arme_distance is not None:
-                degats_arme = ARMES_DISTANCE[arme_distance][0]
-                arme_distance_utilisee = True
-
-            degats: int = gameState["force"] + degats_arme + gameState["bonus_degats"]
+            degats_base: int = gameState["force"] + degats_arme
+            degats: int = degats_base * (100 + gameState["bonus_degats"]) // 100
             vie_ennemie = max(0, vie_ennemie - degats)
             print(f"Vous infligez {degats} dégâts.")
-        else:
-            print("Choisissez une potion :")
-            numero_potion: int = 1
-            for potion in potions_disponibles:
-                print(f"{numero_potion}. {potion}")
-                numero_potion += 1
-            choix_potion: str = input("Votre choix : ").strip()
-            while (
-                not choix_potion.isdigit()
-                or int(choix_potion) < 1
-                or int(choix_potion) > len(potions_disponibles)
-            ):
-                print("Choix invalide.")
-                choix_potion = input("Votre choix : ").strip()
-            potion_choisie: str = potions_disponibles[int(choix_potion) - 1]
+        elif action == action_potion and action_potion != 0:
+            numero_potion: int = choix(gameState, potions_disponibles) - 1
+            potion_choisie: str = potions_disponibles[numero_potion]
             if potion_choisie in POTIONS_SOIN:
                 soigner(gameState, potion_choisie)
             else:
                 booster(gameState, potion_choisie)
+        elif action == action_fuite and action_fuite != 0:
+            combat_actif = False
+        elif action == action_epargner and action_epargner != 0:
+            resultat = True
+            epargne = True
+            combat_actif = False
 
-        if vie_ennemie > 0:
-            reduction_bouclier: int = 0
-            if inventaire["bouclier"] is not None:
-                reduction_bouclier = BOUCLIERS[inventaire["bouclier"]]
-            reduction_distance: int = 0
+        if combat_actif and vie_ennemie > 0:
+            reduction_degats: int = 0
+            bouclier = inventaire.get("bouclier")
+            if bouclier is not None:
+                reduction_degats += BOUCLIERS[bouclier]
             if arme_distance_utilisee:
-                reduction_distance = ARMES_DISTANCE[inventaire["distance"]][1]
+                reduction_degats += ARMES_DISTANCE[inventaire["distance"]][1]
+
             degats_recus: int = max(
-                0, ennemie["force"] - reduction_bouclier - reduction_distance
+                0, ennemie["force"] - reduction_degats
             )
             gameState["vie"] = max(0, gameState["vie"] - degats_recus)
             print(f"{ennemie['nom']} vous inflige {degats_recus} dégâts.")
-            en_combat = gameState["vie"] > 0
-        else:
-            en_combat = False
 
-        if vie_ennemie <= 0:
-            print(f"Vous avez vaincu {ennemie['nom']} !")
+            if gameState["vie"] <= 0:
+                resultat = False
+                combat_actif = False
+        elif combat_actif and vie_ennemie <= 0:
             resultat = True
-        else:
-            print(f"Vous avez été vaincu par {ennemie['nom']}...")
-            resultat = False
-        gameState["bonus_degats"] = 0
-        
-        print("Vous refusez le combat.")
+            combat_actif = False
+
+    gameState["bonus_degats"] = 0
+    if epargne:
+        print(f"Vous épargnez {ennemie['nom']}.")
+    elif resultat is True:
+        print(f"Vous avez vaincu {ennemie['nom']} !")
+    elif resultat is False:
+        print(f"Vous avez été vaincu par {ennemie['nom']}...")
+    else:
+        print("Vous fuyez le combat.")
 
     return resultat

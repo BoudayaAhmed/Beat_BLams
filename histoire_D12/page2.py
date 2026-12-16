@@ -13,11 +13,11 @@ def page2(gameState: dict) -> int:
     gameState["Armes corps à corps"]=""
     gameState["Armes à distance"]=""
     gameState["Boucliers"]=""
-    gameState["Bonus de dégâts":"?"]=0
+    gameState["Bonus de dégâts"]=0
     gameState["Potion"]={}
-    gameState["Or"]=0
+    gameState["Or"]=500
     gameState["Inventaire"]={}
-    gameState["Recru"]=[]
+    gameState["Recrue"]=[]
     gameState["Lieu"]="Chateau"
     gameState["Ville"]="Velmoris"
     
@@ -28,7 +28,7 @@ def page2(gameState: dict) -> int:
     dialogue(gameState, """Bonjour monsieur, puis-je connaître votre nom ?""",normal, magenta("Examinatrice"))
     
     nom_joueur:str=input ("Nom : ")
-    while nom_joueur == "" or set(nom_joueur).issubset("abcdefghijklmnopqrstuvwxyzABXDEFGHIJKLMNOPQRSTUVWXYZçéèàêëûüîïù")==False:
+    while nom_joueur == "" or set(nom_joueur).issubset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZçéèàêëûüîïùÇÉÈÀÊËÛÜÎÏÙ")==False:
         print(gray("Attention, seul les lettres sont valide."))
         nom_joueur = input("Nom : ")
 

@@ -5,6 +5,8 @@ def page1(gameState: dict) -> int:
     res: int = -2
     admin=input()
     if admin=="2":
+        gameState["Or"]=500
+        gameState["Potion"]={}
         gameState["Tuto déplacement"] =True
         gameState["Quête caserne"] = True
         gameState["animation"] = False

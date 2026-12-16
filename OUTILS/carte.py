@@ -60,7 +60,6 @@ def affichage_carte(gameState:dict,Carte:list,Choix:bool=True):
                 if lieu in valeur_Carte.get("Chateau",""):
                     valeur=1
                     gameState["Position"]=lieu
-                    gameState["Position"]=""
                 elif lieu in valeur_Carte.get("Caserne",""):
                     valeur=2
                     gameState["Position"]=lieu
@@ -94,9 +93,9 @@ def affichage_carte(gameState:dict,Carte:list,Choix:bool=True):
                     gameState["Position"]=lieu
                     gameState["Lieu"]="Plage"
                 elif lieu in valeur_Carte.get("Port",""):
-                    valeur=9
+                    valeur=10
                     gameState["Position"]=lieu
-                    gameState["Port"]="Plage"        
+                    gameState["Lieu"]="Port"
                 
                 elif set(lieu).issubset("FGHIJK"):  #vérifie si la réponse du joueur dépasse le nombre de ligne, ex: JK (sachant que les lignes s'arrêtent à E)
                     print(gray("Destination inaccessible, changez"))

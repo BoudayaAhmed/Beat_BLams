@@ -12,7 +12,7 @@ def page13(gameState: dict) -> int:
 
     dialogue(gameState,"Si vous cherchez une traversée, passez votre chemin. Aucun bateau ne prend le large en ce moment. ",normal,magenta("Vieil homme"))
     dialogue(gameState,"Une créature tapie dans les profondeurs arrive à monter dans chaques embarcations qui s'éloigne de la rive pour dévorer ses passagers. Tant qu'elle rôdera dans le lac, personne n'osera mettre une barque à l'eau. ",normal)
-    reponse:int=(gameState,["Je peux essayer de la battre ?","Y’a pas d’autre solution ?"])
+    reponse:int=choix(gameState,["Je peux essayer de la battre ?","Y’a pas d’autre solution ?"])
     if reponse==1:
         dialogue(gameState,"La battre ? T'as pas froid aux yeux, gamin… Cette bête a déjà envoyé par le fond nos meilleurs gaillards. Mais si t'as vraiment l'intention de l'attirer hors de l'eau pour lui régler son compte, je veux bien te servir d'appât avec mon propre bateau. Par contre, pas question de partir les mains vides : va d'abord t'équiper en ville, et reviens me voir quand tu seras prêt à risquer ta peau.",normal,magenta("Vieil homme"))
     

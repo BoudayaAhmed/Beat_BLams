@@ -17,7 +17,7 @@ def page6(gameState: dict) -> int:
         dialogue(gameState,"Tes armures demanderont des mois de travail ! Quand l'ennemi franchira la frontière, ce sont mes lames qui tiendront la ligne !",marchand,green("Brok"))
         dialogue(gameState,"Voyant la foule s'impatienter et la rue rester bloquée, vous interposez entre les deux frères en posant une main ferme sur le couvercle de la caisse.",narrateur)
 
-        reponse:int=choix(["Vous jouez sur leur fraternité pour les calmer","Vous jouez sur l’enjeu de la guerre","Vous les aidez à avoir plus de ressource"],gray("Réponse :"))
+        reponse:int=choix(gameState,["Vous jouez sur leur fraternité pour les calmer","Vous jouez sur l’enjeu de la guerre","Vous les aidez à avoir plus de ressource"],gray("Réponse :"))
         
         if reponse == 1:
             dialogue(gameState,"À vous entendre, on croirait que vous travaillez pour deux armées ennemies. Vous portez le même sang et vous voulez tous les deux sauver les mêmes hommes. Vous êtes les deux faces d'un même bouclier, l’une qui charge et l’autre qui protège.",heros)
@@ -55,7 +55,7 @@ def page6(gameState: dict) -> int:
         dialogue(gameState,"Hé, attends deux secondes, gamin ! J'allais presque oublier le principal. On n'a pas sué sang et eau sur cette enclume pour que t'ailles affronter le démon avec une lame ordinaire. Tiens, prends"+yellow_m( " la Lame du Serment")+", c'est l'épée forgée pour le Héros.",marchand,green("Brok"))
         dialogue(gameState," Elle a été trempée spécialement pour entailler les chairs démoniaques. Essayez juste de ne pas l'ébrécher dès le premier coup, s'il vous plaît. Maintenant tu peux partir...",marchand,green("Sindri"))
         
-        gameState["Armes corps à corps"]="la Lame du Sermen"
+        gameState["Armes corps à corps"]="la Lame du Serment"
         
         dialogue(gameState,"Vous quittez précipitamment l'atelier sous la reconduite des deux frères Vous reprenez donc votre route à travers les rues animées.",narrateur)
         gameState["Tuto forgeron"] = True

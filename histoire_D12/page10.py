@@ -7,18 +7,18 @@ def page10(gameState: dict) -> int:
     if gameState["Quête caserne"] == True:
         if "Dorin" in gameState["Recrue"]:
             dialogue(gameState,"En retournant à la caserne pour saluer une dernière fois le commandant, Dorin en profite pour serrer la main de ses frères d'armes et faire ses adieux à la garnison, prêt à quitter la cité à vos côtés. Il est temps de partir.", narrateur)
-        if "Kaelen" in gameState["Recrue"]:
+        elif "Kaelen" in gameState["Recrue"]:
             dialogue(gameState,"En retournant à la caserne pour saluer une dernière fois le commandant, Kaelen en profite pour serrer la main de ses frères d'armes et faire ses adieux à la garnison, prêt à quitter la cité à vos côtés. Il est temps de partir.", narrateur)
         else:
             dialogue(gameState,"En retournant à la caserne, Dorin et Kaelen vous barrent le passage, le regard déterminé, et vous supplient une dernière fois de les laisser vous accompagner dans votre quête pour venger leurs camarades tombés à la tour Sud.", narrateur)
             reponse = choix(gameState,["Dorin","Kaelen","Personne"],gray("Qui choisissez vous pour vous accompagner ?"))
             if reponse ==1:
-                gameState["Recru"]+="Dorin"
+                gameState["Recrue"].append("Dorin")
                 dialogue(gameState,"Remarque : Nouvel allié recruté ! Vous avez désormais votre premier compagnon d'armes à vos côtés pour affronter les dangers à venir.",remarque)
                 dialogue(gameState,"Grâce à votre statut de Héros, vous pouvez désormais rallier presque n'importe qui à votre cause au fil de votre voyage, selon "+yellow('votre Renommée')+", afin de former une équipe capable d'accomplir votre quête.",remarque)
 
             elif reponse ==2:
-                gameState["Recru"]+="Kaelen"
+                gameState["Recrue"].append("Kaelen")
                 dialogue(gameState,"Remarque : Nouvel allié recruté ! Vous avez désormais votre premier compagnon d'armes à vos côtés pour affronter les dangers à venir.",remarque)
                 dialogue(gameState,"Grâce à votre statut de Héros, vous pouvez désormais rallier presque n'importe qui à votre cause au fil de votre voyage, selon "+yellow('votre Renommée')+", afin de former une équipe capable d'accomplir votre quête.",remarque)
             else:
@@ -56,7 +56,7 @@ def page10(gameState: dict) -> int:
 
         reponse:int=choix(gameState,["Vous acceptez","Vous refusez"])
         if reponse==1:
-            gameState["Recru"]+=nom
+            gameState["Recrue"].append(nom)
             dialogue(gameState,"Merci infiniment, Héros, pour votre confiance. Je ne vous décevrai pas !",normal,magenta(nom))
             dialogue(gameState,"Remarque : Nouvel allié recruté ! Vous avez désormais votre premier compagnon d'armes à vos côtés pour affronter les dangers à venir.",remarque)
             dialogue(gameState,"Grâce à votre statut de Héros, vous pouvez désormais rallier presque n'importe qui à votre cause au fil de votre voyage, selon "+yellow('votre Renommée')+", afin de former une équipe capable d'accomplir votre quête.",remarque)

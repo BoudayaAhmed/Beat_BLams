@@ -3,7 +3,7 @@ from OUTILS.donnees import *
 from OUTILS.carte import affichage_carte
 
 
-def page108(gameState: dict) -> int:
+def page18(gameState: dict) -> int:
     res: int = -2
     if  gameState["Port"]==False:
         dialogue(gameState,"Tu n'es toujours pas prêt ? Retourne donc en ville pour t'équiper. On va pas aller bien loin avec ton épée",normal,magenta("Vieil homme"))
@@ -18,6 +18,5 @@ def page108(gameState: dict) -> int:
         dialogue(gameState,red("Le Léviathan des Brumes")+" se dresse devant vous, poussant un rugissement guttural qui fait vibrer le bois sous vos pieds. Vous dégainez la Lame du Serment : "+red("l'affrontement commence."),narrateur)
         #combat
 
-        dial
         res=20
     return res

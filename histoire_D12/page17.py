@@ -1,6 +1,7 @@
 from OUTILS.interface import *
 from OUTILS.donnees import *
 from OUTILS.carte import affichage_carte
+from OUTILS.boutique import acheter
 
 
 def page17(gameState: dict) -> int:
@@ -18,7 +19,8 @@ def page17(gameState: dict) -> int:
             print(green("╔")+green("═")*79+green("╗"),"\n"+
                     green("║")+ " Où voulez vous aller ?"+" "*56+green("║"),
                     "\n"+green("╚")+green("═")*79+green("╝"),)
-            while lieu!= "EB":
+            lieu: str = ""
+            while lieu != "EB":
                 lieu: str = input("Coordonnées de votre destination : ")
                 if lieu!= "EB":
                     print(gray("Vos coordonnées sont invalides dans le context de la mission, saisissez les bonnes"))
@@ -33,5 +35,8 @@ def page17(gameState: dict) -> int:
             print(gray("Vous obtenez La Lame du Serment améliorée "))
             gameState["Armes corps à corps"]="Lame du Serment améliorée"
             gameState["Port"]=True
+            gameState["Forge Lymoris"]=True
+    else:
+        acheter(gameState, "forgeron")
     res=14
     return res

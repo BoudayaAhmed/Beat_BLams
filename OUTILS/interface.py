@@ -60,6 +60,8 @@ stat: tuple = (blue("╔"),blue("═"),blue("╗"),blue("║"),blue("╝"),blue(
 # ========================================================================================================================
 # fonction qui enlève des textes d'un len (pour les autres fonctions utilisant des textes colorés pour compter que le nbr de caractères visibles)
 def len_visible(text: str, expression_to_remove: list=None):
+    if expression_to_remove is None:
+        expression_to_remove = []
     for word in expression_to_remove:
         text = text.replace(word, "")
     return len(text)
@@ -282,15 +284,17 @@ def choix(gameState: dict, choix_donnes=None, message: str = "", delay: float = 
     # Place l'invite sur la ligne suivant le cadre.
     print("\033[1B\r", end="", flush=True)
 
+    prompt: str = "Quel est ton choix ? "
     while True:
-        answer = input("Quel est ton choix ? ").strip()
+        answer = input(prompt).strip()
+        prompt = "Réessaie : "
         if answer =="?" or answer =="M" or answer=="m" or answer=="menu":
             affichage_menu(gameState)
         elif answer.lower() == "s":
             state(gameState)
         elif answer.isdigit() and 1 <= int(answer) <= len(choix_donnes):
             return int(answer)
-        else:
+        elif answer != "":
             print(f"Choisis un nombre entre 1 et {len(choix_donnes)}.")
 
 # ========================================================================================================================
